@@ -1,0 +1,81 @@
+alvo,alvo_descricao,particao,n_particao,modelo,n_validos,mae,mse,rmse,tipo
+sucesso,Requisições com Sucesso (2xx),P1 (1/4 - 18h),18,Lag 1h,17,660.9688235294117,741702.3380882351,861.2214222186041,Baseline
+sucesso,Requisições com Sucesso (2xx),P1 (1/4 - 18h),18,Lag 3h,15,1550.8946666666668,3468711.911573333,1862.4478278795714,Baseline
+sucesso,Requisições com Sucesso (2xx),P1 (1/4 - 18h),18,Lag 12h,6,6506.299999999999,42812943.61356666,6543.160063269633,Baseline
+sucesso,Requisições com Sucesso (2xx),P1 (1/4 - 18h),18,Lag 24h,0,,,,Baseline
+sucesso,Requisições com Sucesso (2xx),P1 (1/4 - 18h),18,Média Móvel 3h,15,1056.0426666666665,1622603.0715496293,1273.8143787654578,Baseline
+sucesso,Requisições com Sucesso (2xx),P1 (1/4 - 18h),18,Média Móvel 12h,6,3599.2176388888893,13679277.667546874,3698.5507523281162,Baseline
+sucesso,Requisições com Sucesso (2xx),P1 (1/4 - 18h),18,Média Móvel 24h,0,,,,Baseline
+sucesso,Requisições com Sucesso (2xx),P2 (2/4 - 36h),36,Lag 1h,35,792.7157142857143,930488.4319399999,964.6182830218386,Baseline
+sucesso,Requisições com Sucesso (2xx),P2 (2/4 - 36h),36,Lag 3h,33,1813.502424242424,4498180.128327273,2120.891352315642,Baseline
+sucesso,Requisições com Sucesso (2xx),P2 (2/4 - 36h),36,Lag 12h,24,4688.496249999999,26274261.969962496,5125.842561956278,Baseline
+sucesso,Requisições com Sucesso (2xx),P2 (2/4 - 36h),36,Lag 24h,12,573.7808333333331,707988.8449916661,841.4207300700798,Baseline
+sucesso,Requisições com Sucesso (2xx),P2 (2/4 - 36h),36,Média Móvel 3h,33,1218.5965656565656,2148480.926208754,1465.7697384680698,Baseline
+sucesso,Requisições com Sucesso (2xx),P2 (2/4 - 36h),36,Média Móvel 12h,24,2775.047951388889,10411828.67110703,3226.736535744285,Baseline
+sucesso,Requisições com Sucesso (2xx),P2 (2/4 - 36h),36,Média Móvel 24h,12,2059.714409722222,5779871.57196674,2404.1363463761245,Baseline
+sucesso,Requisições com Sucesso (2xx),P3 (3/4 - 54h),54,Lag 1h,53,737.2598113207547,820583.5128132072,905.8606475684918,Baseline
+sucesso,Requisições com Sucesso (2xx),P3 (3/4 - 54h),54,Lag 3h,51,1829.5760784313727,4637987.018643137,2153.598620598355,Baseline
+sucesso,Requisições com Sucesso (2xx),P3 (3/4 - 54h),54,Lag 12h,42,4943.4914285714285,28647051.220180955,5352.294014736201,Baseline
+sucesso,Requisições com Sucesso (2xx),P3 (3/4 - 54h),54,Lag 24h,30,474.9936666666665,502714.88530333317,709.0238961440814,Baseline
+sucesso,Requisições com Sucesso (2xx),P3 (3/4 - 54h),54,Média Móvel 3h,51,1224.227908496732,2158059.1109762527,1469.033393417676,Baseline
+sucesso,Requisições com Sucesso (2xx),P3 (3/4 - 54h),54,Média Móvel 12h,42,2926.976587301587,11219123.319058629,3349.4959798540776,Baseline
+sucesso,Requisições com Sucesso (2xx),P3 (3/4 - 54h),54,Média Móvel 24h,30,2511.1232916666663,7688837.28276297,2772.875273567668,Baseline
+sucesso,Requisições com Sucesso (2xx),P4 (4/4 - 72h),72,Lag 1h,71,721.9078873239437,764557.3019549293,874.3896739754703,Baseline
+sucesso,Requisições com Sucesso (2xx),P4 (4/4 - 72h),72,Lag 3h,69,1826.512028985507,4486796.206708695,2118.2058933703056,Baseline
+sucesso,Requisições com Sucesso (2xx),P4 (4/4 - 72h),72,Lag 12h,60,4687.558666666668,26640167.071126662,5161.411344886848,Baseline
+sucesso,Requisições com Sucesso (2xx),P4 (4/4 - 72h),72,Lag 24h,48,390.0643749999999,358544.5717812499,598.7859148153452,Baseline
+sucesso,Requisições com Sucesso (2xx),P4 (4/4 - 72h),72,Média Móvel 3h,69,1232.6690821256036,2108007.1853468595,1451.8977874998154,Baseline
+sucesso,Requisições com Sucesso (2xx),P4 (4/4 - 72h),72,Média Móvel 12h,60,2833.335847222222,10552415.232792465,3248.448126843411,Baseline
+sucesso,Requisições com Sucesso (2xx),P4 (4/4 - 72h),72,Média Móvel 24h,48,2314.4312760416665,6752503.726388755,2598.5580090482404,Baseline
+erro,Requisições com Erro (4xx e 5xx),P1 (1/4 - 18h),18,Lag 1h,17,332.90176470588233,164676.17727647058,405.80312625270716,Baseline
+erro,Requisições com Erro (4xx e 5xx),P1 (1/4 - 18h),18,Lag 3h,15,735.8373333333332,1044338.1778666668,1021.9286559572869,Baseline
+erro,Requisições com Erro (4xx e 5xx),P1 (1/4 - 18h),18,Lag 12h,6,3136.7616666666668,9999529.96985,3162.2033410029153,Baseline
+erro,Requisições com Erro (4xx e 5xx),P1 (1/4 - 18h),18,Lag 24h,0,,,,Baseline
+erro,Requisições com Erro (4xx e 5xx),P1 (1/4 - 18h),18,Média Móvel 3h,15,492.05955555555556,473860.3013466665,688.3751167398968,Baseline
+erro,Requisições com Erro (4xx e 5xx),P1 (1/4 - 18h),18,Média Móvel 12h,6,1654.1470833333333,2872989.492941782,1694.9895259091668,Baseline
+erro,Requisições com Erro (4xx e 5xx),P1 (1/4 - 18h),18,Média Móvel 24h,0,,,,Baseline
+erro,Requisições com Erro (4xx e 5xx),P2 (2/4 - 36h),36,Lag 1h,35,487.30142857142863,531204.0096942857,728.8374370833908,Baseline
+erro,Requisições com Erro (4xx e 5xx),P2 (2/4 - 36h),36,Lag 3h,33,1060.5139393939394,1903757.7669333331,1379.7672872384435,Baseline
+erro,Requisições com Erro (4xx e 5xx),P2 (2/4 - 36h),36,Lag 12h,24,2386.929166666667,7350679.513875,2711.2136606831637,Baseline
+erro,Requisições com Erro (4xx e 5xx),P2 (2/4 - 36h),36,Lag 24h,12,345.2999999999999,412866.8031999999,642.5471213848832,Baseline
+erro,Requisições com Erro (4xx e 5xx),P2 (2/4 - 36h),36,Média Móvel 3h,33,757.3784848484848,946741.2791767677,973.006309936769,Baseline
+erro,Requisições com Erro (4xx e 5xx),P2 (2/4 - 36h),36,Média Móvel 12h,24,1603.9998611111112,3316647.611700231,1821.1665524328716,Baseline
+erro,Requisições com Erro (4xx e 5xx),P2 (2/4 - 36h),36,Média Móvel 24h,12,1541.7624305555555,3399020.359840452,1843.6432300855965,Baseline
+erro,Requisições com Erro (4xx e 5xx),P3 (3/4 - 54h),54,Lag 1h,53,418.83698113207544,396555.04926037724,629.7261700615413,Baseline
+erro,Requisições com Erro (4xx e 5xx),P3 (3/4 - 54h),54,Lag 3h,51,946.54,1538638.4930941174,1240.418676533902,Baseline
+erro,Requisições com Erro (4xx e 5xx),P3 (3/4 - 54h),54,Lag 12h,42,2558.310952380952,8217392.331047617,2866.5994367974777,Baseline
+erro,Requisições com Erro (4xx e 5xx),P3 (3/4 - 54h),54,Lag 24h,30,295.66999999999996,385881.2463333333,621.1934049338687,Baseline
+erro,Requisições com Erro (4xx e 5xx),P3 (3/4 - 54h),54,Média Móvel 3h,51,659.3065359477124,751147.105186928,866.6874322308637,Baseline
+erro,Requisições com Erro (4xx e 5xx),P3 (3/4 - 54h),54,Média Móvel 12h,42,1610.619265873016,3273132.954306762,1809.1801884574024,Baseline
+erro,Requisições com Erro (4xx e 5xx),P3 (3/4 - 54h),54,Média Móvel 24h,30,1434.4284305555555,2661904.8088690457,1631.5344951514344,Baseline
+erro,Requisições com Erro (4xx e 5xx),P4 (4/4 - 72h),72,Lag 1h,71,392.5725352112677,344267.93805492955,586.7435027803286,Baseline
+erro,Requisições com Erro (4xx e 5xx),P4 (4/4 - 72h),72,Lag 3h,69,920.964347826087,1449280.8702840582,1203.8608184852842,Baseline
+erro,Requisições com Erro (4xx e 5xx),P4 (4/4 - 72h),72,Lag 12h,60,2399.7803333333336,7428243.037673333,2725.480331551364,Baseline
+erro,Requisições com Erro (4xx e 5xx),P4 (4/4 - 72h),72,Lag 24h,48,214.4802083333333,246622.32117708333,496.61083473589593,Baseline
+erro,Requisições com Erro (4xx e 5xx),P4 (4/4 - 72h),72,Média Móvel 3h,69,641.3061352657004,707374.4714082124,841.0555697504252,Baseline
+erro,Requisições com Erro (4xx e 5xx),P4 (4/4 - 72h),72,Média Móvel 12h,60,1513.4780972222222,2937867.9936890397,1714.0210015309146,Baseline
+erro,Requisições com Erro (4xx e 5xx),P4 (4/4 - 72h),72,Média Móvel 24h,48,1271.5329253472223,2112426.82457423,1453.4190120451258,Baseline
+sucesso,Requisições com Sucesso (2xx),P1 (1/4 - 18h),18,Árvore de Regressão,9,1074.289074074074,1686349.5729441359,1298.5952306027216,ML Tradicional
+sucesso,Requisições com Sucesso (2xx),P2 (2/4 - 36h),36,Árvore de Regressão,27,974.1398536155202,1408746.4094896023,1186.9062344977392,ML Tradicional
+sucesso,Requisições com Sucesso (2xx),P3 (3/4 - 54h),54,Árvore de Regressão,45,800.2043211640214,1051439.0073595396,1025.396999878359,ML Tradicional
+sucesso,Requisições com Sucesso (2xx),P4 (4/4 - 72h),72,Árvore de Regressão,63,688.3864653076201,831112.7373936073,911.6538473530441,ML Tradicional
+sucesso,Requisições com Sucesso (2xx),P1 (1/4 - 18h),18,Random Forest,9,1688.6579895943562,3705895.4446619023,1925.0702440851094,ML Tradicional
+sucesso,Requisições com Sucesso (2xx),P2 (2/4 - 36h),36,Random Forest,27,1029.4952994708992,1865229.7510623315,1365.7341436247143,ML Tradicional
+sucesso,Requisições com Sucesso (2xx),P3 (3/4 - 54h),54,Random Forest,45,790.7752604144619,1241604.9708528228,1114.2732927127092,ML Tradicional
+sucesso,Requisições com Sucesso (2xx),P4 (4/4 - 72h),72,Random Forest,63,634.9752680724858,917541.903854267,957.8840764175313,ML Tradicional
+sucesso,Requisições com Sucesso (2xx),P1 (1/4 - 18h),18,XGBoost,9,1138.2852175564235,3491231.083836728,1868.4836322100143,ML Tradicional
+sucesso,Requisições com Sucesso (2xx),P2 (2/4 - 36h),36,XGBoost,27,896.0323540581599,1843366.9453847045,1357.7065019306287,ML Tradicional
+sucesso,Requisições com Sucesso (2xx),P3 (3/4 - 54h),54,XGBoost,45,695.2868512912323,1226065.9285482618,1107.2786137861879,ML Tradicional
+sucesso,Requisições com Sucesso (2xx),P4 (4/4 - 72h),72,XGBoost,63,570.0636508324031,909204.6325590805,953.5222244704528,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P1 (1/4 - 18h),18,Árvore de Regressão,9,364.5987037037037,251519.5313725309,501.5172293875166,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P2 (2/4 - 36h),36,Árvore de Regressão,27,491.07337037037024,612191.1644809423,782.4264594713949,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P3 (3/4 - 54h),54,Árvore de Regressão,45,400.06873941798943,418537.4666050662,646.9447168074457,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P4 (4/4 - 72h),72,Árvore de Regressão,63,357.2345383159957,346529.0030681929,588.667141148708,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P1 (1/4 - 18h),18,Random Forest,9,932.1626923045268,1176134.8532125528,1084.4975118517114,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P2 (2/4 - 36h),36,Random Forest,27,627.0130516431512,781485.447044923,884.0166554114934,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P3 (3/4 - 54h),54,Random Forest,45,437.5661895102882,490639.80469667003,700.4568542720316,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P4 (4/4 - 72h),72,Random Forest,63,367.05953314709404,376010.78609604074,613.1971836987192,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P1 (1/4 - 18h),18,XGBoost,9,551.4185995483398,1182029.897414932,1087.211983660469,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P2 (2/4 - 36h),36,XGBoost,27,617.7823189177335,1071982.3202192315,1035.3657905393782,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P3 (3/4 - 54h),54,XGBoost,45,479.9278443671333,724682.5423421977,851.2828803295633,ML Tradicional
+erro,Requisições com Erro (4xx e 5xx),P4 (4/4 - 72h),72,XGBoost,63,372.3624527849469,524808.0160469463,724.4363436817249,ML Tradicional

@@ -1,0 +1,103 @@
+alvo,modelo,feature,importancia
+sucesso,Árvore de Regressão,hora,0.01571703838702521
+sucesso,Árvore de Regressão,hora_sin,0.013286599006410032
+sucesso,Árvore de Regressão,hora_cos,0.04286711184108525
+sucesso,Árvore de Regressão,dia_semana,0.0020200296704247192
+sucesso,Árvore de Regressão,eh_fim_de_semana,0.0
+sucesso,Árvore de Regressão,eh_horario_comercial,0.8095153646936931
+sucesso,Árvore de Regressão,periodo_dia,0.004532100793560338
+sucesso,Árvore de Regressão,lag_1h,0.09095605585165215
+sucesso,Árvore de Regressão,lag_2h,0.0002843701312179818
+sucesso,Árvore de Regressão,lag_3h,0.005690436868526547
+sucesso,Árvore de Regressão,media_movel_3h,0.0
+sucesso,Árvore de Regressão,desvio_movel_3h,0.0
+sucesso,Árvore de Regressão,amplitude_movel_3h,0.0
+sucesso,Árvore de Regressão,tendencia_1h,0.0
+sucesso,Árvore de Regressão,desvio_da_media_3h,0.010335027618685426
+sucesso,Árvore de Regressão,volume_total_lag1h,0.0
+sucesso,Árvore de Regressão,taxa_erro_lag1h,0.004795865137719251
+sucesso,Random Forest,hora,0.008596151224950489
+sucesso,Random Forest,hora_sin,0.012181481512575273
+sucesso,Random Forest,hora_cos,0.14587573206741467
+sucesso,Random Forest,dia_semana,0.0016342472324334543
+sucesso,Random Forest,eh_fim_de_semana,0.00031791840225519637
+sucesso,Random Forest,eh_horario_comercial,0.6296731453085421
+sucesso,Random Forest,periodo_dia,0.0008807615521379614
+sucesso,Random Forest,lag_1h,0.09718508348819338
+sucesso,Random Forest,lag_2h,0.002106237542930991
+sucesso,Random Forest,lag_3h,0.003355510829100022
+sucesso,Random Forest,media_movel_3h,0.002662794426920554
+sucesso,Random Forest,desvio_movel_3h,0.003959839015577945
+sucesso,Random Forest,amplitude_movel_3h,0.001822247490688033
+sucesso,Random Forest,tendencia_1h,0.0033519104694030863
+sucesso,Random Forest,desvio_da_media_3h,0.007765738445184544
+sucesso,Random Forest,volume_total_lag1h,0.07082784744674366
+sucesso,Random Forest,taxa_erro_lag1h,0.007803353544948609
+sucesso,XGBoost,hora,0.004250615369528532
+sucesso,XGBoost,hora_sin,0.0027618606109172106
+sucesso,XGBoost,hora_cos,0.24267931282520294
+sucesso,XGBoost,dia_semana,0.00023626377515029162
+sucesso,XGBoost,eh_fim_de_semana,0.0013547033304348588
+sucesso,XGBoost,eh_horario_comercial,0.6584229469299316
+sucesso,XGBoost,periodo_dia,0.05333825573325157
+sucesso,XGBoost,lag_1h,0.01581987366080284
+sucesso,XGBoost,lag_2h,0.00044978829100728035
+sucesso,XGBoost,lag_3h,0.002199767855927348
+sucesso,XGBoost,media_movel_3h,0.001185382017865777
+sucesso,XGBoost,desvio_movel_3h,0.002781725488603115
+sucesso,XGBoost,amplitude_movel_3h,0.0034749233163893223
+sucesso,XGBoost,tendencia_1h,0.0006566693191416562
+sucesso,XGBoost,desvio_da_media_3h,0.003953212406486273
+sucesso,XGBoost,volume_total_lag1h,0.005494945216923952
+sucesso,XGBoost,taxa_erro_lag1h,0.0009397880057804286
+erro,Árvore de Regressão,hora,0.003861311012212103
+erro,Árvore de Regressão,hora_sin,0.0
+erro,Árvore de Regressão,hora_cos,0.012735761531302483
+erro,Árvore de Regressão,dia_semana,0.0
+erro,Árvore de Regressão,eh_fim_de_semana,0.0
+erro,Árvore de Regressão,eh_horario_comercial,0.0
+erro,Árvore de Regressão,periodo_dia,0.0
+erro,Árvore de Regressão,lag_1h,0.0
+erro,Árvore de Regressão,lag_2h,0.0
+erro,Árvore de Regressão,lag_3h,0.0
+erro,Árvore de Regressão,media_movel_3h,0.0
+erro,Árvore de Regressão,desvio_movel_3h,0.0
+erro,Árvore de Regressão,amplitude_movel_3h,0.007809846029607161
+erro,Árvore de Regressão,tendencia_1h,0.0
+erro,Árvore de Regressão,desvio_da_media_3h,0.02454320258461475
+erro,Árvore de Regressão,volume_total_lag1h,0.9506645071037184
+erro,Árvore de Regressão,taxa_erro_lag1h,0.0003853717385450438
+erro,Random Forest,hora,0.0037013387451853815
+erro,Random Forest,hora_sin,0.0045418819517451465
+erro,Random Forest,hora_cos,0.047665739986827015
+erro,Random Forest,dia_semana,0.0008257713542896998
+erro,Random Forest,eh_fim_de_semana,0.00012063472299821873
+erro,Random Forest,eh_horario_comercial,0.07404634940535393
+erro,Random Forest,periodo_dia,0.0006041626070665223
+erro,Random Forest,lag_1h,0.06730966535638606
+erro,Random Forest,lag_2h,0.003985955263126744
+erro,Random Forest,lag_3h,0.0015442899142276464
+erro,Random Forest,media_movel_3h,0.002527955500076278
+erro,Random Forest,desvio_movel_3h,0.001289699975686519
+erro,Random Forest,amplitude_movel_3h,0.0031826314919301143
+erro,Random Forest,tendencia_1h,0.004910853282593858
+erro,Random Forest,desvio_da_media_3h,0.006203357549274405
+erro,Random Forest,volume_total_lag1h,0.7699129317982747
+erro,Random Forest,taxa_erro_lag1h,0.0076267810949577144
+erro,XGBoost,hora,0.004689694847911596
+erro,XGBoost,hora_sin,0.0011490850010886788
+erro,XGBoost,hora_cos,0.014452711679041386
+erro,XGBoost,dia_semana,0.002783953445032239
+erro,XGBoost,eh_fim_de_semana,0.0004033714940305799
+erro,XGBoost,eh_horario_comercial,0.7217940092086792
+erro,XGBoost,periodo_dia,0.01878221519291401
+erro,XGBoost,lag_1h,0.05752791464328766
+erro,XGBoost,lag_2h,0.0063496483489871025
+erro,XGBoost,lag_3h,0.0020524298306554556
+erro,XGBoost,media_movel_3h,0.000817725551314652
+erro,XGBoost,desvio_movel_3h,0.0018518170109018683
+erro,XGBoost,amplitude_movel_3h,0.004069742746651173
+erro,XGBoost,tendencia_1h,0.00220265774987638
+erro,XGBoost,desvio_da_media_3h,0.0017099995166063309
+erro,XGBoost,volume_total_lag1h,0.15751557052135468
+erro,XGBoost,taxa_erro_lag1h,0.0018474047537893057

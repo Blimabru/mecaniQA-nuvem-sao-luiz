@@ -15,15 +15,17 @@ ml/
 ├── avaliar_baselines.py       # Etapa 4: avaliação progressiva dos 7 baselines + tabelas e gráficos
 ├── treinar_ml.py              # Etapa 5: Feature Engineering + 3 modelos ML + comparação rigorosa
 ├── gerar_serie_teste.py       # Script auxiliar: gera 72h sintéticas apenas para validar o código
-├── outputs/                   # Tabelas (.csv) e gráficos (300 DPI) dos DADOS REAIS (72h)
+├── outputs/                   # Resultados da telemetria Prometheus coletada da API sob carga HTTP sintética/controlada
 └── testes/outputs/            # Saídas temporárias geradas apenas durante validação técnica
 ```
 
 **Integração com o restante do repositório `OAT 4/`:**
 - A coleta de telemetria em nuvem é feita pelo **Prometheus** (`http://localhost:9090`), raspando a API Django a cada `5s`.
 - O script [../scripts/coletar_dados.py](../scripts/coletar_dados.py) extrai a série consolidada de 3 dias (72 horas) e gera o arquivo `../data/serie_temporal_3dias.csv`.
-- O script [../scripts/executar_pipeline_final.sh](../scripts/executar_pipeline_final.sh) executa em sequência a coleta no Prometheus + Etapa 4 + Etapa 5 após completarem as 72 horas reais.
+- O script [../scripts/executar_pipeline_final.sh](../scripts/executar_pipeline_final.sh) executa em sequência a coleta no Prometheus + Etapa 4 + Etapa 5 após uma janela de 72h de observação.
 - Os scripts desta pasta `ml/` leem `../data/serie_temporal_3dias.csv` por padrão e salvam todos os resultados analíticos e gráficos em `ml/outputs/`.
+
+> **Origem e natureza da carga:** `scripts/gerar_trafego.py` envia requisições HTTP reais ao endpoint da API Django em execução. A view processa cada chamada e incrementa os contadores conforme o status retornado; o Prometheus raspa `/metrics`, e o coletor consulta essas séries reais. Assim, os dados são telemetria real da API sob carga efetivamente processada. O perfil de volume e a escolha probabilística dos status 2xx/4xx/5xx são artificiais e controlados pelo projeto: não representam tráfego orgânico de clientes nem falhas espontâneas de produção.
 
 ---
 
@@ -117,11 +119,13 @@ $$\text{MAE} = \frac{1}{m} \sum_{i=1}^{m} \left| y_i - \hat{y}_i \right| \qquad 
   - No **MSE**, o erro de `1.000` pesa **`100x` mais** que o de `100` ($1000^2 = 1.000.000$ vs $100^2 = 10.000$, resultando em $\text{MSE} = 340.000$).
   - Por isso, na MecâniQA (onde o problema crítico são **picos de tráfego e surtos súbitos de falhas**), analisar **MAE + MSE em conjunto** revela tanto o erro típico diário (MAE) quanto a vulnerabilidade do modelo a eventos extremos (MSE).
 
-### 3.6 Interpretação Esperada dos 7 Baselines na Série da MecâniQA
-- **`Lag 24h` (melhor baseline sazonal na `P4`):** captura diretamente o ciclo diário de 24 horas das oficinas (compara 10h de hoje com 10h de ontem).
-- **`Lag 1h` (melhor baseline de curtíssimo prazo):** aproveita a continuidade local hora a hora, sendo o melhor em `P1` (quando `Lag 24h` ainda não existe), mas perde para `Lag 24h` quando o histórico cobre múltiplos dias.
-- **`Lag 12h` (pior baseline):** sofre inversão de fase completa de meio dia — prevê o pico comercial do meio-dia usando o vale da madrugada (e vice-versa), gerando o maior MAE e MSE.
-- **Médias Móveis (`12h` e `24h`):** funcionam como filtros passa-baixa que achatam a amplitude da série; preveem próximo da média diária global, errando bastante nos horários de pico e madrugada.
+### 3.6 Resultados observados dos baselines nesta execução
+
+Os resultados concretos estão em `ml/outputs/baselines_metricas_detalhadas.csv`. Na execução de 02/12/2026, o arquivo tinha 72 pontos horários consecutivos, de `29/11/2026 13:33:55` a `02/12/2026 12:33:55` (America/Bahia), sem valores ausentes. O primeiro e o último timestamp distam 71h porque 72 pontos inclusivos formam 71 intervalos; cada ponto representa a variação estimada de um contador em uma janela de uma hora. As somas foram `304.780,35` sucessos e `112.382,10` erros; são decimais devido à extrapolação do `increase()` entre scrapes.
+
+Na P4, o `Lag 24h` teve o menor MAE e MSE entre os baselines para sucesso (MAE `80,45`; MSE `10.621,58`) e erro (MAE `29,85`; MSE `1.833,11`). Na comparação pareada, sobre os mesmos 48 instantes, o melhor ML (XGBoost) teve MAE/MSE `113,39`/`21.626,69` para sucesso e `73,76`/`16.461,38` para erro. O `Lag 12h` teve os maiores erros baseline nos dois alvos, coerente com a oposição de fase em uma carga com padrão diário.
+
+Esse resultado descreve esta amostra de 72 horas de telemetria real da API sob carga HTTP sintética/controlada; não é uma garantia de que o Lag 24h vencerá em outros períodos ou sob tráfego orgânico de clientes. Como o Lag 24h tem apenas 48 previsões válidas na P4, compare modelos diferentes pela análise pareada da seção 7.2, não somente pelas métricas calculadas sobre os pontos válidos próprios de cada modelo.
 
 ---
 
@@ -149,12 +153,12 @@ $$\text{MAE} = \frac{1}{m} \sum_{i=1}^{m} \left| y_i - \hat{y}_i \right| \qquad 
    ```
 
 4. **Executar os scripts (no Linux):**
-   - **Coletar dados reais do Prometheus (executar na raiz `OAT 4/`):**
+   - **Coletar telemetria real do Prometheus/API, gerada por requisições HTTP controladas (executar na raiz `OAT 4/`):**
      ```bash
      cd "/srv/stacks/mecaniQA/mecaniQA-nuvem-sao-luiz/OAT 4"
      python3 scripts/coletar_dados.py
      ```
-   - **Rodar avaliação dos 7 baselines sobre os dados reais (`data/serie_temporal_3dias.csv`):**
+   - **Rodar avaliação dos 7 baselines sobre a série coletada (`data/serie_temporal_3dias.csv`):**
      ```bash
      cd "/srv/stacks/mecaniQA/mecaniQA-nuvem-sao-luiz/OAT 4"
      ml/.venv/bin/python ml/avaliar_baselines.py
@@ -206,7 +210,7 @@ $$\text{MAE} = \frac{1}{m} \sum_{i=1}^{m} \left| y_i - \hat{y}_i \right| \qquad 
 
 ### 4.3 Validação Técnica Antes de Completar 72 Horas Reais
 
-Enquanto o Prometheus acumula os 3 dias reais em produção, é possível validar o funcionamento do código usando o gerador sintético de teste (que **nunca** altera `data/serie_temporal_3dias.csv` nem `ml/outputs/`):
+Enquanto o Prometheus acumula a janela de observação, é possível validar o funcionamento do código usando o gerador sintético de teste (que **nunca** altera `data/serie_temporal_3dias.csv` nem `ml/outputs/`):
 
 - **Linux:**
   ```bash
@@ -234,7 +238,7 @@ Ao rodar `avaliar_baselines.py` sobre a série oficial, serão gerados:
   - `01_serie_temporal_coletada.png` — Série temporal de 72h com marcação das fronteiras P1, P2 e P3.
   - `02_baselines_mae_sucesso.png` e `03_baselines_mse_sucesso.png` — Evolução de MAE e MSE nas 4 partições (Sucesso).
   - `04_baselines_mae_erro.png` e `05_baselines_mse_erro.png` — Evolução de MAE e MSE nas 4 partições (Erro).
-  - `06_baselines_comparacao_p4.png` — Comparação visual Real vs Melhor Baseline na 4ª Partição (72h).
+  - `06_baselines_comparacao_p4.png` — Comparação visual observado vs melhor baseline na 4ª partição (72h).
 
 ---
 
@@ -246,8 +250,8 @@ Ao rodar `avaliar_baselines.py` sobre a série oficial, serão gerados:
    - Garante que o valor real $y_t$ não entre no cálculo da própria previsão $\hat{y}_t$. Sem `.shift(1)`, o modelo usaria o alvo como entrada, gerando métricas artificialmente baixas e inválidas em produção.
 3. **"Por que o `Lag 12h` tem um erro tão alto em comparação com `Lag 1h` e `Lag 24h`?"**
    - Porque a demanda das oficinas tem ciclo de 24 horas. Deslocar 12 horas coloca picos diurnos (10h–15h) contra vales da madrugada (22h–03h), maximizando o erro absoluto e quadrático.
-4. **"Por que o MSE cresce muito mais rápido que o MAE na série de erros (`4xx`/`5xx`)?"**
-   - Porque o MSE eleva o erro ao quadrado. Em surtos esporádicos de falhas (picos anômalos abruptos), baselines simples baseados apenas em histórico passado não antecipam o surto na hora exata e acumulam desvios quadráticos muito altos — exatamente a motivação para avançarmos para *Feature Engineering* e modelos de Machine Learning na Etapa 5.
+4. **"Por que os valores de MSE são numericamente maiores que os de MAE?"**
+   - As métricas têm unidades diferentes: MAE está em requisições/hora e MSE em (requisições/hora)². O MSE eleva cada desvio ao quadrado, então erros grandes, como picos ou surtos, pesam desproporcionalmente. Não se deve comparar diretamente o valor numérico de MSE com o MAE.
 5. **"Por que `n_validos` difere entre `Lag 1h` e `Lag 24h` dentro de uma mesma partição?"**
    - Cada preditor possui seu próprio período de aquecimento (*warm-up*) igual ao seu maior deslocamento temporal ($k$ ou $w$). Em `P4` (72h), `Lag 1h` avalia 71 pontos e `Lag 24h` avalia 48 pontos. Esse detalhe também será levado em conta na comparação justa com os modelos de ML na Etapa 5.
 
@@ -257,7 +261,7 @@ Ao rodar `avaliar_baselines.py` sobre a série oficial, serão gerados:
 
 ### 7.1 Engenharia de Atributos (*Feature Engineering*)
 
-O script [treinar_ml.py](treinar_ml.py) constrói 17 atributos estritamente causais (nenhuma variável utiliza informação do instante $t$ ou futuro para prever $y_t$):
+O script [treinar_ml.py](treinar_ml.py) constrói 17 atributos sem usar valores futuros observados do alvo para prever $y_t$. As features de calendário usam o timestamp $t$, que é conhecido no instante da previsão; lags, tendências, janelas e contexto de tráfego usam somente valores até $t-1$:
 
 | Categoria | Atributos Criados | Justificativa Técnica no Domínio MecâniQA |
 | :--- | :--- | :--- |
@@ -276,8 +280,8 @@ Por isso, `treinar_ml.py` adota **Validação Walk-Forward com Janela Expansiva 
    - O modelo é **treinado apenas com $[0 \dots t-1]$**;
    - O modelo gera a previsão **fora da amostra (*out-of-sample*)** $\hat{y}_t$;
    - Em seguida, $t$ passa a integrar o histórico para prever $t+1$.
-2. Assim, **100% das métricas MAE e MSE reportadas para ML são erros reais fora da amostra**, tornando a comparação frente aos 7 baselines honesta e defensável perante a banca.
-3. Além disso, em `comparacao_pareada_p4.csv`, todos os 10 modelos (7 baselines + 3 ML) são avaliados exatamente sobre **a mesma interseção de instantes válidos na P4**, eliminando qualquer diferença decorrente do período de *warm-up* (`Lag 24h` vs `Lag 1h` vs ML).
+2. Assim, as métricas MAE e MSE reportadas para ML são previsões fora da amostra segundo o protocolo *Walk-Forward*. Elas não são automaticamente comparáveis às métricas dos baselines calculadas sobre quantidades diferentes de instantes.
+3. Para uma comparação direta, `comparacao_pareada_p4.csv` avalia os 10 modelos (7 baselines + 3 ML) exatamente sobre **a mesma interseção de 48 instantes válidos na P4**, eliminando a diferença de período de *warm-up* (`Lag 24h` vs `Lag 1h` vs ML).
 
 ### 7.3 Modelos Tradicionais de Regressão Aplicados e Diferenças Entre Eles
 
@@ -296,7 +300,7 @@ Na Etapa 5, treinamos e comparamos os **três algoritmos de regressão baseados 
 3. **XGBoost (`XGBRegressor` — *eXtreme Gradient Boosting*):**
    - **Como funciona (*Gradient Boosting*):** constrói **`120` árvores rasas de forma sequencial**, onde cada nova árvore não prevê $y_t$ diretamente — ela aprende a prever o **erro residual** ($y_t - \hat{y}_t$) deixado pelas árvores anteriores, somando sua correção multiplicada pela taxa de aprendizado (`learning_rate=0.08`) e aplicando regularização L2 nos pesos das folhas (`reg_lambda=1.0`).
    - **Hiperparâmetros adotados:** `n_estimators=120`, `max_depth=3`, `learning_rate=0.08`, `subsample=0.85`, `colsample_bytree=0.85`, `reg_lambda=1.0`.
-   - **Pontos fortes e fracos:** reduz simultaneamente **viés e variância**, capturando relações não lineares sutis (como a combinação de `hora_cos` + `tendencia_1h` + `volume_total_lag1h`). Exige mais cuidado com regularização em séries muito curtas (ex.: primeiras horas da `P1`), mas brilha conforme o histórico cresce em `P2`, `P3` e `P4`.
+   - **Pontos fortes e fracos:** pode capturar relações não lineares entre atributos e reduzir viés/variância com regularização. Em apenas 72 pontos, porém, o resultado depende bastante do padrão observado; nesta execução o XGBoost foi o melhor ML, mas o Lag 24h ainda foi melhor na comparação pareada da P4.
 
 | Aspecto | Árvore de Regressão | Random Forest | XGBoost |
 | :--- | :--- | :--- | :--- |
@@ -305,22 +309,24 @@ Na Etapa 5, treinamos e comparamos os **três algoritmos de regressão baseados 
 | **Combinação final** | Valor médio da folha | Média das previsões | Soma ponderada + regularização |
 | **Foco principal** | Simplicidade e regras explícitas | Redução de **variância** | Redução de **viés + variância** |
 | **Comportamento em `P1` (poucos dados)** | Mais estável por ser rasa (`max_depth=4`) | Precisa de diversidade de amostras | Sensível a regimes nunca vistos (ex.: 1ª madrugada) |
-| **Comportamento em `P3`/`P4`** | Supera maioria dos baselines, mas em degraus | Muito estável contra ruído | Geralmente alcança o menor erro em séries contínuas |
+| **Resultado observado nesta execução** | P4 pareada: MAE `294,50` sucesso / `139,98` erro | P4 pareada: MAE `173,47` sucesso / `138,19` erro | Melhor ML pareado na P4: MAE `113,39` sucesso / `73,76` erro |
+
+**Leitura correta do comparativo:** XGBoost foi o melhor dos três modelos de ML na P4 pareada, mas não superou o baseline Lag 24h (MAE `80,45` em sucesso e `29,85` em erro, nos mesmos 48 instantes). Apresente isso como um resultado da amostra e discuta o padrão diário, o tamanho curto do histórico e o fato de a carga HTTP ser gerada/controlada, embora processada pela API real.
 
 ### 7.4 Explicação Completa de Todas as Análises Executadas no Pipeline
 
 Para ter clareza total na apresentação sobre **o que** cada análise produz e **por que** ela existe:
 
-1. **Análise Exploratória da Série Coletada (`01_serie_temporal_coletada.png`):** inspeciona visualmente a sazonalidade diária (picos diurnos vs vales noturnos), a correlação visual entre volume de requisições `2xx` e volume de erros `4xx`/`5xx`, possíveis surtos anômalos de erro e as fronteiras exatas das 4 partições (`P1` a `P4`).
+1. **Análise Exploratória da Série Coletada (`01_serie_temporal_coletada.png`):** inspeciona visualmente a sazonalidade diária (picos diurnos vs vales noturnos), a variação conjunta dos volumes `2xx` e `4xx`/`5xx`, possíveis surtos de erro e as fronteiras das quatro partições (`P1` a `P4`). O gráfico permite observação visual, mas não calcula um coeficiente estatístico de correlação.
 2. **Avaliação Progressiva dos 7 Baselines por Partição (`02` a `06` + `baselines_pivoteado_*.csv`):** verifica como o MAE e o MSE de modelos puramente baseados em defasagens/médias evoluem à medida que o histórico passa de `18h` → `36h` → `54h` → `72h`, identificando o efeito do ciclo de 24h (`Lag 24h` vs `Lag 12h`).
-3. **Análise de Curva de Aprendizado ML vs Baselines (`08_evolucao_mae_ml_vs_baselines.png`):** demonstra o contraste fundamental entre baselines fixos e Machine Learning — enquanto os baselines mantêm erro praticamente constante de `P2` a `P4`, os modelos de ML reduzem o erro progressivamente conforme acumulam mais horas de treino.
-4. **Análise Comparativa Global e Pareada na `P4` (`07_comparacao_ml_vs_baselines_p4.png` e `comparacao_pareada_p4.csv`):** ordena todos os **10 modelos** (7 baselines + 3 ML) tanto na partição completa quanto na **comparação pareada estrita** (exatamente os mesmos 48 instantes em que todos os modelos, inclusive `Lag 24h`, possuem previsão válida).
-5. **Análise Temporal de Resíduos e Aderência (`09_ml_vs_baseline_serie_p4.png`):** coloca lado a lado a curva real, o melhor baseline e o melhor modelo de ML ao longo das 72 horas, permitindo identificar visualmente em quais horários (subidas da manhã, picos, madrugadas ou surtos de erro) o ML acompanha melhor a dinâmica real.
-6. **Análise de Importância dos Atributos (*Feature Importance* — `10_feature_importance.png`):** extrai o ganho relativo de cada um dos 17 atributos nas árvores do Random Forest/XGBoost, validando a coerência do *Feature Engineering* (explicando por que atributos de horário comercial/ciclo explicam a carga `2xx`, enquanto `volume_total_lag1h` explica fortemente os erros `4xx`/`5xx`).
+3. **Evolução do MAE de modelos selecionados (`08_evolucao_mae_ml_vs_baselines.png`):** compara três baselines (`Lag 1h`, `Lag 24h`, `Média Móvel 3h`) e os três modelos ML. Para sucesso, os três modelos ML reduzem o MAE de P1 a P4; para erro, a evolução não é monotônica em todos os casos. O gráfico não inclui todos os sete baselines e não apresenta MSE.
+4. **Comparação na P4 (`07_comparacao_ml_vs_baselines_p4.png` e `comparacao_pareada_p4.csv`):** o PNG `07` compara os 10 modelos com cada um usando seus próprios instantes válidos; não é pareado. O CSV compara todos sobre os mesmos 48 instantes e é a referência para uma conclusão justa entre modelos.
+5. **Série observada e previsões (`09_ml_vs_baseline_serie_p4.png`):** coloca a telemetria real da API (requisições HTTP sintéticas/controladas processadas pelo serviço), o melhor baseline e o melhor ML. As previsões ausentes no início são o período de aquecimento; a visualização é descritiva, não uma prova de superioridade estatística.
+6. **Importância dos atributos (`10_feature_importance.png`):** apresenta as importâncias estimadas pelos modelos de árvore ajustados na P4. `eh_horario_comercial` é a feature de maior importância nos três modelos e nos dois alvos nesta execução. Importância não é causalidade; os rankings dependem dos dados e do modelo.
 
 ### 7.5 Como Executar a Etapa 5
 
-- **Dados reais (após coletar as 72h com `coletar_dados.py`):**
+- **Série horária real do Prometheus/API (sob requisições HTTP geradas e controladas):**
   - Linux:
     ```bash
     cd "/srv/stacks/mecaniQA/mecaniQA-nuvem-sao-luiz/OAT 4"
@@ -341,14 +347,14 @@ Para ter clareza total na apresentação sobre **o que** cada análise produz e 
 - `feature_importance_ml.csv` — importância dos atributos nos modelos baseados em árvore na P4.
 - `07_comparacao_ml_vs_baselines_p4.png` — ranking horizontal de MAE e MSE (Baselines vs ML) na P4.
 - `08_evolucao_mae_ml_vs_baselines.png` — evolução do MAE nas 4 partições (ML vs principais Baselines).
-- `09_ml_vs_baseline_serie_p4.png` — comparação visual Real vs Melhor Baseline vs Melhor ML na P4.
+- `09_ml_vs_baseline_serie_p4.png` — comparação visual da telemetria real observada na API (sob carga HTTP sintética/controlada) vs melhor baseline vs melhor ML na P4.
 - `10_feature_importance.png` — Top 10 atributos mais relevantes para Sucesso e Erro.
 
 ---
 
 ## 8. Execução Unificada Após Completar as 72 Horas (Dia 02/12/2026)
 
-Quando a coleta contínua atingir **72 horas** desde o início (`29/11/2026 ~10:08` → `02/12/2026 ~10:08`), basta executar **um único comando** no Linux:
+Depois de pelo menos **72 horas de observação contínua** com o Prometheus e o gerador ativos, execute no Linux:
 
 ```bash
 cd "/srv/stacks/mecaniQA/mecaniQA-nuvem-sao-luiz/OAT 4"
@@ -356,7 +362,7 @@ cd "/srv/stacks/mecaniQA/mecaniQA-nuvem-sao-luiz/OAT 4"
 ```
 
 Esse script executa automaticamente:
-1. `scripts/coletar_dados.py` → gera `data/serie_temporal_3dias.csv` com as 72h reais do Prometheus;
+1. `scripts/coletar_dados.py` → gera `data/serie_temporal_3dias.csv` com os 72 pontos horários mais recentes do Prometheus;
 2. `ml/avaliar_baselines.py` → gera tabelas e gráficos `01` a `06` em `ml/outputs/`;
 3. `ml/treinar_ml.py` → gera tabelas comparativas e gráficos `07` a `10` em `ml/outputs/`.
 
@@ -370,12 +376,12 @@ Referência oficial: [Instruções da OAT 4 - Observabilidade em Nuvem e Prediç
 
 | Critério do Barema | Pts | Requisito Exigido nas Instruções | Onde Foi Implementado e Como Comprovar na Apresentação |
 | :--- | :---: | :--- | :--- |
-| **1. Ambiente Prometheus-Grafana** | `1,0` | Subir API Django + Prometheus + Grafana, garantindo scraping contínuo das métricas. | [../docker-compose.yml](../docker-compose.yml) (API mapeada em `8001:8000`, Prometheus `9090`, Grafana `3000`), [../prometheus/prometheus.yml](../prometheus/prometheus.yml) (`scrape_interval: 5s`), tráfego via `gerar_trafego.py` (`nohup` + `@reboot`) e proxy reverso `*.plataformatech.online`. **Print obrigatório:** Prometheus Targets (`mecaniqa-django-api` = `UP`). |
+| **1. Ambiente Prometheus-Grafana** | `1,0` | Subir API Django + Prometheus + Grafana, garantindo scraping contínuo das métricas. | [../docker-compose.yml](../docker-compose.yml) (API publicada em `8001:8000`, Prometheus `9090`, Grafana `3000`), [../prometheus/prometheus.yml](../prometheus/prometheus.yml) (`scrape_interval: 5s`) e tráfego via `gerar_trafego.py`. **Print obrigatório:** página Targets do Prometheus mostrando o alvo da API `UP`. |
 | **2. Dashboards no Grafana** | `1,0` | Dashboard 1 (Requisições com Sucesso `2xx`) e Dashboard 2 (Requisições com Erro `4xx` e `5xx`). | [../grafana/dashboards/dashboard_requisicoes_sucesso.json](../grafana/dashboards/dashboard_requisicoes_sucesso.json) e [../grafana/dashboards/dashboard_requisicoes_erro.json](../grafana/dashboards/dashboard_requisicoes_erro.json). **Prints obrigatórios:** tela cheia dos 2 dashboards mostrando séries temporais, taxas e quebras por status/classe. |
 | **3. Coleta de Dados (3 dias)** | `1,0` | Coleta contínua de 3 dias (72h) consolidada em timestamp, sucesso e erro. | [../scripts/coletar_dados.py](../scripts/coletar_dados.py) → `../data/serie_temporal_3dias.csv` + gráfico `ml/outputs/01_serie_temporal_coletada.png` (com amostra da tabela e resumo de 72 pontos horários sem lacunas). |
 | **4. Preditores de Baseline (1 a 7)** | `1,5` | 7 baselines (Lags 1h, 3h, 12h, 24h e Médias Móveis 3h, 12h, 24h) para sucesso e erro. | `build_baseline_predictions()` em [common.py](common.py) e [avaliar_baselines.py](avaliar_baselines.py). Explicar causalidade (`.shift(1)` antes de `.rolling()`) e `min_periods=w`. |
 | **5. Avaliação por Partições (MAE e MSE)** | `1,5` | Divisão em 4 partições (`1/4`=18h, `2/4`=36h, `3/4`=54h, `4/4`=72h) com MAE e MSE por modelo/partição. | `get_cumulative_partitions()` em [common.py](common.py) → `baselines_pivoteado_sucesso.csv`, `baselines_pivoteado_erro.csv` e gráficos `02` a `06` em `ml/outputs/`. |
-| **6. Feature Engineering** | `1,0` | Atributos temporais relevantes (hora, período, dia da semana, lags, médias/desvios móveis, tendências). | `build_features()` em [treinar_ml.py](treinar_ml.py) (17 atributos causais) + gráfico `10_feature_importance.png` justificando os atributos mais relevantes. |
+| **6. Feature Engineering** | `1,0` | Atributos temporais relevantes (hora, período, dia da semana, lags, médias/desvios móveis, tendências). | `build_features()` em [treinar_ml.py](treinar_ml.py) (17 atributos sem uso de valores futuros do alvo; atributos de calendário usam o timestamp previsto) + gráfico `10_feature_importance.png`. |
 | **7. Modelo Tradicional de ML e Comparação** | `1,0` | Aplicar Regression Tree, Random Forest ou XGBoost para sucesso e erro e comparar aos 7 baselines. | [treinar_ml.py](treinar_ml.py) aplica **todos os 3 modelos** com validação *Walk-Forward out-of-sample* → `comparacao_completa_baselines_e_ml.csv`, `comparacao_pareada_p4.csv` e gráficos `07`, `08`, `09`. |
 | **8. Apresentação, Domínio e Participação** | `1,0` | Clareza, respostas à arguição e participação efetiva de todos os membros da equipe. | Roteiro com divisão entre os membros (Seção 11) + Banco de Arguição (Seção 12). |
 | **9. Material — Fontes, títulos, nº de páginas** | `0,25` | Seguir rigorosamente o modelo de slides da disciplina. | Modelo [../docs/apresentacao/mecaniQA_oat4_sao_luiz.pptx](../docs/apresentacao/mecaniQA_oat4_sao_luiz.pptx): fonte **Poppins**, títulos `32pt`/`36pt`, corpo `12pt`–`16pt`, numeração visível em todos os slides. |
@@ -390,12 +396,12 @@ Referência oficial: [Instruções da OAT 4 - Observabilidade em Nuvem e Prediç
 Para defender com segurança a parte de infraestrutura e nuvem:
 
 1. **Arquitetura de Contêineres (VM 201 — `10.100.2.101`):**
-   - `mecaniqa-api`: Gunicorn + Django (`1 worker`, `4 threads` — 1 único worker garante que os contadores em memória do `prometheus_client` não sejam fragmentados entre processos), expondo `/api/manutencoes/`, `/metrics` e `/health/` na porta interna `8000` e externa `8081` (alterada em [../docker-compose.yml](../docker-compose.yml) apenas para evitar conflito com a porta `8000` já ocupada no host).
-   - `mecaniqa-prometheus`: realiza *pull/scrape* HTTP em `http://api:8000/metrics` a cada `5s` (`scrape_interval: 5s`), retenção configurada para `15d`, persistindo os blocos TSDB no volume nomeado `oat4_prometheus_data`.
-   - `mecaniqa-grafana`: conectado automaticamente ao datasource `Prometheus` (`http://prometheus:9090`), persistindo dashboards e credenciais no volume nomeado `oat4_grafana_data`.
+   - `mecaniqa-api`: Gunicorn + Django, expondo `/api/manutencoes/`, `/metrics` e `/health/` na porta interna `8000` e publicada no host como `8001` (`8001:8000`).
+   - `mecaniqa-prometheus`: realiza *pull/scrape* HTTP em `http://api:8000/metrics` a cada `5s` (`scrape_interval: 5s`), retenção configurada para `15d`, persistindo os blocos TSDB no volume Docker declarado como `prometheus_data`.
+   - `mecaniqa-grafana`: conectado automaticamente ao datasource `Prometheus` (`http://prometheus:9090`), persistindo os dados no volume Docker declarado como `grafana_data`. Os JSONs dos dashboards precisam ser importados manualmente; somente o datasource é provisionado.
 2. **Persistência e Continuidade:**
-   - Os volumes nomeados (`oat4_prometheus_data` e `oat4_grafana_data`) sobrevivem a `docker compose down`, `restart` e reconstruções (`up -d --build`); só são apagados com `docker compose down -v`.
-   - O gerador de tráfego (`gerar_trafego.py --url http://localhost:8001`) roda em background via `nohup` e possui entrada `@reboot` no `crontab` (com redirecionamento `>>` *append*, sem corromper logs anteriores).
+   - Os volumes declarados no Compose sobrevivem a `docker compose down`, `restart` e reconstruções (`up -d --build`); `docker compose down -v` também os remove. O nome físico pode receber o prefixo do projeto Compose.
+   - O gerador de tráfego usa a URL host `http://localhost:8001`. Para manter a observação por 72 horas, deve permanecer ativo junto com a API e o Prometheus. `run.sh` mantém o gerador no primeiro plano; execução com `nohup` ou `crontab` é uma opção operacional externa, não configurada pelo Compose.
 3. **Acesso Externo Seguro via Proxy Reverso (VM 102 — `10.100.1.101`):**
    - Nginx UI com wildcard `*.plataformatech.online` + SSL encaminhando para `10.100.2.101`:
      - **Grafana:** `https://grafana.plataformatech.online` → `10.100.2.101:3000` (com suporte a `Upgrade`/`Connection "upgrade"` para WebSockets do Grafana Live)
@@ -425,10 +431,11 @@ O template [../docs/apresentacao/mecaniQA_oat4_sao_luiz.pptx](../docs/apresentac
 | **8** | Slide 6 (Imagem) | Coleta de Dados Contínua (3 Dias / 72h) | Explicação do `coletar_dados.py` (`/api/v1/query_range`, fuso `America/Bahia`) + gráfico `01_serie_temporal_coletada.png` com fronteiras P1–P4 | Integrante 3 |
 | **9** | Slide 4/5 + Tabela | Motor Preditivo Baseline (7 Modelos) | Definição dos 7 modelos (Lags 1h, 3h, 12h, 24h; SMA 3h, 12h, 24h), `.shift(1)` anti-leakage e definição das 4 partições (18h, 36h, 54h, 72h) | Integrante 4 |
 | **10** | Slide 6 (Gráficos) | Avaliação Progressiva dos Baselines (MAE e MSE) | Tabelas resumidas de MAE/MSE + gráficos `02_baselines_mae_sucesso.png` e `04_baselines_mae_erro.png` (explicar `NaN` em P1 e por que `Lag 24h` vence `Lag 12h`) | Integrante 4 |
-| **11** | Slide 4/5 (Tópicos) | Feature Engineering para Séries Temporais | Os 17 atributos causais (calendário cíclico `sin/cos`, lags, janelas móveis 3h, tendências, contexto cruzado) + gráfico `10_feature_importance.png` | Integrante 5 |
-| **12** | Slide 6 (Gráficos) | Machine Learning Tradicional vs Baselines | Árvore de Regressão, Random Forest e XGBoost avaliados via *Walk-Forward* + gráficos `07_comparacao_ml_vs_baselines_p4.png`, `08_evolucao_mae_ml_vs_baselines.png` e `09_ml_vs_baseline_serie_p4.png` | Integrante 5 |
-| **13** | Slide 7 (Considerações) | Considerações Finais e Impacto para a MecâniQA | Síntese numérica (ganhos sobre baselines, papel de cada métrica, como a previsão apoia autoescalonamento e mitigação de surtos) | Todos / Líder |
-| **14** | Slide 8 (Referências) | Referências | Documentação oficial Django, Prometheus, Grafana, Scikit-Learn, XGBoost e repositório base da disciplina | — |
+| **11** | Slide 4/5 (Tópicos) | Feature Engineering para Séries Temporais | Os 17 atributos (calendário cíclico `sin/cos`, lags, janelas móveis 3h, tendências, contexto cruzado), sem usar valores futuros do alvo, + gráfico `10_feature_importance.png` | Integrante 5 |
+| **12** | Slide 6 (Gráficos) | Machine Learning Tradicional vs Baselines | Árvore de Regressão, Random Forest e XGBoost avaliados via *Walk-Forward* + gráficos `07_comparacao_ml_vs_baselines_p4.png` e `08_evolucao_mae_ml_vs_baselines.png` | Integrante 5 |
+| **13** | Slide 6 (Imagem) | Previsões: Série Observada vs Baseline vs ML | `09_ml_vs_baseline_serie_p4.png`; explicar que a telemetria é real da API e que a carga HTTP foi gerada/controlada; período de aquecimento | Integrante 5 |
+| **14** | Slide 7 (Considerações) | Considerações Finais e Impacto para a MecâniQA | Resultado real da comparação pareada, limitações do conjunto curto/simulado e próximos passos; não alegar que ML venceu Lag 24h | Todos / Líder |
+| **15** | Slide 8 (Referências) | Referências | Documentação oficial Django, Prometheus, Grafana, Scikit-Learn, XGBoost e repositório base da disciplina | — |
 
 > **Dica do Barema (itens 9 e 10):** Ao inserir os PNGs de `ml/outputs/` e os prints do Grafana no PowerPoint, **nunca estique uma imagem apenas por uma borda** (use sempre os cantos mantendo proporção) e garanta que rótulos e números dos eixos fiquem legíveis à distância.
 
@@ -442,9 +449,9 @@ O template [../docs/apresentacao/mecaniQA_oat4_sao_luiz.pptx](../docs/apresentac
 2. **"Qual a diferença entre `Counter`, `rate()` e `increase()` no Prometheus?"**
    - `Counter` é uma métrica cumulativa monotônica (só sobe, ou zera no restart). `rate(m[5m])` retorna a taxa média por segundo na janela (útil para gráficos em tempo real `req/min` multiplicando por 60). `increase(m[1h])` estima o incremento total absoluto na janela de 1 hora (ideal para obter o volume horário de requisições na série temporal).
 3. **"O que acontece com os dados se o container da API reiniciar durante os 3 dias?"**
-   - O histórico passado já está persistido no volume `oat4_prometheus_data` do Prometheus. Quando o container da API reinicia, o contador em memória volta a zero, mas o PromQL (`increase()` / `rate()`) detecta automaticamente a queda (*counter reset*) e continua calculando o incremento sem perder ou negativar a série.
+   - O histórico raspado pelo Prometheus permanece no volume declarado como `prometheus_data`. Quando a API reinicia, seu contador em memória volta a zero; `increase()` e `rate()` tratam reset de contador ao calcular a variação nas janelas que contêm esse reinício.
 4. **"Por que não usaram `docker compose down -v` e onde ficam os dados?"**
-   - Porque a flag `-v` remove os volumes nomeados (`oat4_prometheus_data` e `oat4_grafana_data`). Sem `-v`, os dados permanecem persistidos no host nos volumes gerenciados pelo Docker.
+   - Porque a flag `-v` remove os volumes declarados no Compose (`prometheus_data` e `grafana_data`, com prefixo físico determinado pelo projeto). Sem `-v`, os dados permanecem nos volumes gerenciados pelo Docker.
 5. **"Por que habilitar WebSockets e `X-Forwarded-*` no proxy reverso do Nginx para o Grafana?"**
    - O Grafana Live utiliza WebSockets (`/api/live/ws`), que exigem HTTP/1.1 com cabeçalhos `Upgrade` e `Connection "upgrade"`. Já `Host` e `X-Forwarded-Proto` informam domínio e HTTPS originais após terminação SSL no Nginx, evitando falhas de validação de origem e redirecionamentos quebrados.
 
@@ -465,12 +472,12 @@ O template [../docs/apresentacao/mecaniQA_oat4_sao_luiz.pptx](../docs/apresentac
     - Na representação numérica linear (`0..23`), `23h` e `00h` parecem estar à distância máxima (23 unidades), embora na realidade sejam horas adjacentes separadas por apenas 1 hora. A projeção circular $(\sin(2\pi h/24), \cos(2\pi h/24))$ preserva a proximidade cíclica da meia-noite e facilita cortes suaves de ciclo diário.
 12. **"Por que vocês usaram validação *Walk-Forward* em vez de `train_test_split` ou `KFold`?"**
     - Porque séries temporais têm dependência sequencial. `KFold` ou split aleatório treinam o modelo com horas futuras para prever horas passadas (*look-ahead bias / data leakage*), gerando métricas otimistas irreais. No *Walk-Forward* (janela expansiva), cada ponto $\hat{y}_t$ é previsto estritamente *out-of-sample* usando apenas o histórico $[0 \dots t-1]$ disponível até aquele momento.
-13. **"Por que os modelos de ML começam piores na P1 e vão melhorando até a P4?"**
-    - Modelos não lineares como Random Forest e XGBoost precisam de diversidade de exemplos ao longo do ciclo diário para aprender padrões. Na `P1` (18h), o modelo ainda não viu um ciclo completo de 24h (e nos primeiros passos nem sequer viu a madrugada ainda!). Conforme o histórico cresce (`P2` → `P3` → `P4`), eles aprendem a curva horária e reduzem drasticamente o erro.
-14. **"Por que um baseline simples como `Lag 24h` pode empatar ou até ser muito competitivo frente a ML em apenas 3 dias?"**
-    - Porque 72 pontos horários representam apenas **3 repetições do ciclo diário** (cerca de 2 dias úteis/finais de semana para treino efetivo no *Walk-Forward*), e o processo gerador tem forte componente estacionária de 24h. Mesmo com essa janela curtíssima, o ML com *Feature Engineering* já supera 6 dos 7 baselines e se aproxima do `Lag 24h` — e, diferentemente do `Lag 24h`, o ML combina múltiplos sinais (tendência recente `t-1`, horário comercial, volume total e taxa de erro) e passa a vencer com folga conforme o histórico cresce para semanas/meses ou quando há mudança de tendência dia após dia.
-15. **"Qual atributo foi mais importante para prever Sucesso vs para prever Erro?"**
-    - Conforme `10_feature_importance.png`: para **Sucesso (`2xx`)**, dominam os atributos de ciclo diário e carga recente (`eh_horario_comercial`, `hora_cos`, `lag_1h`); para **Erro (`4xx`/`5xx`)**, o atributo líder é `volume_total_lag1h` (junto de `eh_horario_comercial` e `lag_1h`), comprovando tecnicamente que o volume absoluto de falhas é diretamente impulsionado pelo aumento de carga na API.
+13. **"Os modelos de ML melhoram sempre da P1 até a P4?"**
+    - Não necessariamente. Para sucesso, o MAE dos três modelos caiu de P1 a P4. Para erro, a Árvore e a Random Forest tiveram MAE maior em P2 do que em P1, antes de cair. As partições são cumulativas, mas adicionam períodos com regimes diferentes; avalie as métricas de cada alvo e modelo sem presumir uma queda monotônica.
+14. **"Por que um baseline simples como `Lag 24h` foi melhor que o ML nesta execução?"**
+    - A série tem apenas 72 horas e o gerador introduz um padrão diário forte. O Lag 24h reaproveita o valor da mesma hora do dia anterior; nesse conjunto, ele teve menor erro do que os modelos ML. Na comparação pareada da P4 (48 mesmos instantes), para sucesso o Lag 24h teve MAE `80,45` e MSE `10.621,58`, contra `113,39` e `21.626,69` do melhor ML (XGBoost). Para erro, foram `29,85` e `1.833,11`, contra `73,76` e `16.461,38` do XGBoost. Isso não prova que o Lag 24h sempre vencerá; mais dados e cargas realistas são necessários para avaliar generalização.
+15. **"Qual atributo foi mais importante para prever Sucesso vs Erro?"**
+    - Nesta execução, `eh_horario_comercial` teve a maior importância nos três modelos de árvore para os dois alvos. No Random Forest, `hora_cos` também foi relevante para sucesso (importância `0,3674`) e `volume_total_lag1h` para erro (`0,3730`). Importância não comprova causalidade; indica como o modelo aproveitou os atributos nesta amostra.
 
 ---
 
@@ -484,7 +491,7 @@ O template [../docs/apresentacao/mecaniQA_oat4_sao_luiz.pptx](../docs/apresentac
 | **Lag de Oposição (`12h`)** | Repete o valor de meio dia atrás ($y_{t-12}$) | Ciclos de 12 horas (inexistente aqui) | Inverte dia e madrugada ($180^\circ$ fora de fase) | Pior MAE e MSE de todos os modelos |
 | **Lag Sazonal (`24h`)** | Repete exatamente a mesma hora de ontem ($y_{t-24}$) | Periodicidade diária exata de 24h | Não existe em `P1` (<24h); copia surtos pontuais de ontem para hoje; ignora tendência recente | Melhor baseline na `P4`, mas rígido frente a mudanças de tendência |
 | **Médias Móveis (`3h`, `12h`, `24h`)** | Média simples das últimas $w$ horas anteriores | Nível médio recente e remoção de ruído (`3h`) | Janelas longas (`12h`/`24h`) achatam picos e vales, prevendo próximo à média global | `SMA 3h` razoável; `SMA 12h/24h` erram fortemente nos horários extremos |
-| **ML Tradicional + Feature Eng.** | Combina 17 atributos (hora cíclica, lags, janelas, tendência, carga `t-1`) via árvores/ensembles | Relações não lineares entre horário, tendência e volume; funciona desde `P1` | Precisa de histórico mínimo para aprender todos os regimes horários (erro cai de `P1` → `P4`) | Supera 6 de 7 baselines em poucos dias e se adapta a tendências e surtos |
+| **ML Tradicional + Feature Eng.** | Combina 17 atributos (hora cíclica, lags, janelas, tendência, carga `t-1`) via árvores/ensembles | Relações não lineares entre horário, tendência e volume | Precisa de histórico mínimo; os erros podem oscilar conforme o regime temporal | XGBoost foi o melhor ML, mas Lag 24h foi melhor na comparação pareada P4 desta execução |
 
 ### 13.2 Comparativo entre Técnicas de Validação em Séries Temporais
 
@@ -511,21 +518,23 @@ O template [../docs/apresentacao/mecaniQA_oat4_sao_luiz.pptx](../docs/apresentac
 - **Scraping (*Raspagem*):** mecanismo *pull* pelo qual o Prometheus consulta periodicamente (a cada `5s`) o endpoint `/metrics` da API para coletar e gravar novas amostras.
 - **Status HTTP `2xx` / `4xx` / `5xx`:** classes de resposta HTTP representando sucesso (`200`, `201`, `202`), erro de cliente (`400`, `404`, `422`, `429`) e erro interno do servidor (`500`, `502`, `503`).
 - **TSDB (*Time Series Database*):** banco de dados otimizado para armazenar e consultar pares `(timestamp, valor)` ao longo do tempo (usado internamente pelo Prometheus).
-- **Volume Nomeado Docker:** área de armazenamento persistente gerenciada pelo Docker (`oat4_prometheus_data`, `oat4_grafana_data`) que preserva dados mesmo ao recriar containers (exceto com `docker compose down -v`).
+- **Volume Nomeado Docker:** área de armazenamento persistente gerenciada pelo Docker (`prometheus_data` e `grafana_data` no Compose) que preserva dados mesmo ao recriar containers; `docker compose down -v` também remove os volumes.
 - **WebSocket:** protocolo bidirecional persistente sobre HTTP/1.1 (`Upgrade` / `Connection "upgrade"`), utilizado pelo Grafana Live para atualização em tempo real no navegador.
 
 ### B. Séries Temporais, Estatística e Machine Learning
 - **Autocorrelação:** correlação de uma série temporal com versões defasadas de si mesma (ex.: correlação entre $y_t$ e $y_{t-1}$ ou $y_{t-24}$).
 - **Bagging (*Bootstrap Aggregating*):** técnica de *ensemble* (usada no **Random Forest**) que treina múltiplas árvores independentes em reamostragens aleatórias dos dados e calcula a média, reduzindo **variância**.
-- **Baseline:** modelo simples e interpretável de referência (como Lags e Médias Móveis) usado como patamar mínimo que modelos mais complexos de ML devem superar.
+- **Baseline:** modelo simples e interpretável de referência (como Lags e Médias Móveis) usado para contextualizar e comparar métodos mais complexos; não há garantia de que ML o supere.
 - **Codificação Cíclica (`sin`/`cos`):** transformação trigonométrica de variáveis periódicas (como `hora` 0–23) para garantir continuidade matemática entre o fim e o início do ciclo (23h vizinha de 00h).
 - **Comparação Pareada:** avaliação de múltiplos modelos exatamente sobre o **mesmo subconjunto de instantes** (`n_pareado = 48` na `P4`), eliminando vieses causados por diferenças no período de *warm-up*.
 - **Data Leakage (Vazamento de Dados):** erro metodológico em que informações do alvo $y_t$ ou de instantes futuros ($t+1, t+2\dots$) entram direta ou indiretamente no treino/predição de $y_t$.
 - **Defasagem (*Lag*):** valor passado da série em um deslocamento fixo $k$ horas atrás ($y_{t-k}$).
 - **Feature Engineering:** processo de criação de atributos informativos (calendário, lags, estatísticas móveis, tendências e contexto) a partir dos dados brutos para alimentar modelos de ML.
-- **Feature Importance:** medida de quanto cada atributo contribuiu para reduzir o erro das divisões nas árvores de decisão do modelo treinado.
+- **Feature Importance:** medida interna de uso/importância dos atributos nos modelos de árvore. É específica do modelo e da amostra; não prova causalidade nem efeito operacional.
 - **Gradient Boosting:** técnica de *ensemble* sequencial (usada no **XGBoost**) em que cada nova árvore aprende a corrigir os erros residuais das árvores anteriores, reduzindo **viés e variância**.
 - **MAE (*Mean Absolute Error*):** média dos valores absolutos dos erros ($|y_i - \hat{y}_i|$), expressa na mesma unidade do problema (`req/h`).
+- **Hiperparâmetro:** configuração escolhida antes do ajuste do modelo, como profundidade máxima ou número de árvores; controla complexidade e treinamento, não é um peso aprendido diretamente para cada amostra.
+- **XGBoost (*eXtreme Gradient Boosting*):** implementação otimizada de *gradient boosting* que adiciona árvores sequencialmente para corrigir resíduos anteriores, com amostragem e regularização configuráveis.
 - **Média Móvel Simples (*SMA*):** média aritmética das últimas $w$ observações anteriores ($t-1 \dots t-w$), atuando como suavizador de ruído.
 - **MSE (*Mean Squared Error*):** média dos erros ao quadrado ($(y_i - \hat{y}_i)^2$); amplifica erros grandes e penaliza fortemente picos/surtos não previstos.
 - **Out-of-Sample:** previsão realizada sobre um dado que **não participou** do treinamento do modelo.

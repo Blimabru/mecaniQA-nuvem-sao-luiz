@@ -1,0 +1,21 @@
+alvo,alvo_descricao,modelo,tipo,n_pareado,mae_pareado,mse_pareado,rmse_pareado
+sucesso,Requisições com Sucesso (2xx),Lag 1h,Baseline,48,586.2519708333333,482411.66073358664,694.558608566323
+sucesso,Requisições com Sucesso (2xx),Lag 3h,Baseline,48,1658.59589375,3823470.5443097563,1955.3696694767862
+sucesso,Requisições com Sucesso (2xx),Lag 12h,Baseline,48,4474.298822916667,23534697.624709595,4851.257324107803
+sucesso,Requisições com Sucesso (2xx),Lag 24h,Baseline,48,80.44507083333333,10621.57529852458,103.06102705933306
+sucesso,Requisições com Sucesso (2xx),Média Móvel 3h,Baseline,48,1116.4328923611113,1732497.2922466127,1316.24362951796
+sucesso,Requisições com Sucesso (2xx),Média Móvel 12h,Baseline,48,2700.8614475694444,9329351.446082942,3054.398704505183
+sucesso,Requisições com Sucesso (2xx),Média Móvel 24h,Baseline,48,2237.3146934027777,5970674.435679823,2443.4963547506723
+sucesso,Requisições com Sucesso (2xx),Árvore de Regressão,ML Tradicional,48,294.50420828867306,153459.7765744054,391.7394243300072
+sucesso,Requisições com Sucesso (2xx),Random Forest,ML Tradicional,48,173.47364859057123,50548.23466480166,224.8293456486534
+sucesso,Requisições com Sucesso (2xx),XGBoost,ML Tradicional,48,113.39200730387374,21626.689874266216,147.06015733116232
+erro,Requisições com Erro (4xx e 5xx),Lag 1h,Baseline,48,306.80130833333334,152362.73778182748,390.33669796962147
+erro,Requisições com Erro (4xx e 5xx),Lag 3h,Baseline,48,896.8710854166667,1224915.0976459223,1106.7588254203904
+erro,Requisições com Erro (4xx e 5xx),Lag 12h,Baseline,48,2366.036777083333,6868354.768456902,2620.75461813137
+erro,Requisições com Erro (4xx e 5xx),Lag 24h,Baseline,48,29.853995833333325,1833.1145230633294,42.814886699176604
+erro,Requisições com Erro (4xx e 5xx),Média Móvel 3h,Baseline,48,598.8528215277778,554499.5590565556,744.6472715699398
+erro,Requisições com Erro (4xx e 5xx),Média Móvel 12h,Baseline,48,1508.882584375,2803803.2222601664,1674.456097441843
+erro,Requisições com Erro (4xx e 5xx),Média Móvel 24h,Baseline,48,1220.7175190104165,1816819.8430392724,1347.894596412966
+erro,Requisições com Erro (4xx e 5xx),Árvore de Regressão,ML Tradicional,48,139.9819744939349,44962.82555687201,212.0443952498439
+erro,Requisições com Erro (4xx e 5xx),Random Forest,ML Tradicional,48,138.19196984779327,48446.66072460162,220.10602155461723
+erro,Requisições com Erro (4xx e 5xx),XGBoost,ML Tradicional,48,73.7570317354838,16461.38332488573,128.3019225299673
